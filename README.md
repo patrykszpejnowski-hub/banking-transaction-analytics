@@ -11,6 +11,8 @@ The project covers the complete data analytics lifecycle, from relational databa
 
 The interactive Tableau workbook provides an overview of transaction volume, payment preferences, cash flow, transaction statuses and customer activity.
 
+Download the [packaged Tableau workbook](tableau/banking_transaction_analytics.twbx) to explore the dashboard locally in a compatible version of Tableau. The package includes its local data source.
+
 Available filters:
 - Year
 - Payment method
@@ -89,7 +91,7 @@ The database also includes a dedicated analytical view, `transaction_details`, w
 
 ## SQL Analysis
 
-The SQL component includes 20 analytical queries and view definitions covering:
+The SQL component includes 19 analytical queries and one analytical view definition covering:
 
 - Transaction performance and success rates
 - Incoming and outgoing cash flow
@@ -133,7 +135,7 @@ The analysis includes:
 - Pearson and Spearman correlations
 - IQR-based anomaly detection
 
-The Python analysis generates 23 visualizations and supporting CSV reports.
+The Python analysis generates 23 visualizations and 11 supporting CSV reports.
 
 [View Python analysis](python/eda.py)
 
@@ -168,6 +170,8 @@ The statistical analysis includes:
 - Variance Inflation Factor (VIF)
 - Robust standard errors
 - Influential observation analysis using Cook's distance
+
+The R analysis generates 8 visualizations, 18 CSV reports and a session information file.
 
 A customer-level sample was used for selected statistical tests to reduce dependence between repeated transactions from the same customer.
 
@@ -266,9 +270,11 @@ Anomalies are statistical outliers and should not be interpreted as confirmed fr
     |
     |-- tableau/
     |   |-- tableau_transactions.csv
-    |   |-- banking_transaction_analytics.twb
+    |   |-- banking_transaction_analytics.twbx
     |   |-- executive_overview.png
     |
+    |-- .env.example
+    |-- banking-transaction-analytics.Rproj
     |-- .gitignore
     |-- requirements.txt
     |-- README.md
@@ -277,68 +283,107 @@ Anomalies are statistical outliers and should not be interpreted as confirmed fr
 
 ### Prerequisites
 
-- Python
-- PostgreSQL
-- R and RStudio
-- Tableau
+- Python 3.14 (development environment)
+- PostgreSQL 18
+- R and RStudio (R package versions are documented in [session_info.txt](outputs/r_reports/session_info.txt))
+- A compatible version of Tableau to open the packaged workbook
 
-### 1. Install Python dependencies
+The published CSV datasets and analytical outputs are included in the repository. To reproduce the published results, use the existing files in `data/` rather than regenerating them. Run the commands below from the project root.
 
-    pip install -r requirements.txt
+### 1. Clone the repository and install Python dependencies
 
-### 2. Create the PostgreSQL database
+```powershell
+git clone https://github.com/patrykszpejnowski-hub/banking-transaction-analytics.git
+cd banking-transaction-analytics
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-Create an empty database named `banking_analytics` and execute:
+The commands above use Windows PowerShell. On macOS or Linux, use `.venv/bin/python` instead of `.venv\Scripts\python.exe`. For subsequent commands, activate the virtual environment or use its Python executable directly.
 
-    database/schema.sql
+### 2. Configure the database connection
 
-### 3. Generate and validate synthetic data
+Copy `.env.example` to `.env` in the project root:
 
-Run the following commands from the project root:
+```powershell
+Copy-Item .env.example .env
+```
 
-    python python/generate_data.py
-    python python/validate_data.py
+On macOS or Linux, use `cp .env.example .env`.
 
-### 4. Import data into PostgreSQL
+Adjust the settings to match your local PostgreSQL instance:
 
-    python python/import_data.py
+```dotenv
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=banking_analytics
+DB_USER=postgres
+```
 
-Provide your local PostgreSQL credentials when required.
+Python and R use these shared settings. Database passwords are requested interactively and should not be stored in the repository. The `.env` file is excluded from Git.
 
-### 5. Execute SQL analysis
+### 3. Create the PostgreSQL database
 
-Run `database/analysis.sql` in PostgreSQL, including the analytical view definition.
+Start PostgreSQL and create an empty database matching `DB_NAME` (default: `banking_analytics`). Connect to that database using pgAdmin or psql and execute the contents of [database/schema.sql](database/schema.sql).
 
-### 6. Run Python analysis
+### 4. Validate the published synthetic data
 
-    python python/eda.py
+```bash
+python python/validate_data.py
+```
 
-### 7. Run R statistical analysis
+Optional: to generate a new synthetic dataset, run `python python/generate_data.py` before validation. This overwrites the CSV datasets in `data/` and may produce different analytical results because customer birth dates depend on the execution date. Keep the original CSV files to reproduce the published results.
+
+### 5. Import data into PostgreSQL
+
+```bash
+python python/import_data.py
+```
+
+Enter your PostgreSQL password when prompted. The import script expects empty target tables.
+
+### 6. Execute SQL analysis
+
+Run [database/analysis.sql](database/analysis.sql) in the configured PostgreSQL database, including the `transaction_details` view definition at the end of the file. This view must exist before running Python EDA, R analysis or the Tableau export.
+
+### 7. Run Python analysis
+
+```bash
+python python/eda.py
+```
+
+The script saves visualizations to `outputs/charts/` and CSV reports to `outputs/reports/`.
+
+### 8. Run R statistical analysis
 
 Install the required R packages:
 
-    install.packages(c(
-    "DBI",
-    "RPostgres",
-    "tidyverse",
-    "rstatix",
-    "broom",
-    "corrplot",
-    "getPass",
-    "coin",
-    "lmtest",
-    "car",
-    "sandwich"
-    ))
+```r
+install.packages(c(
+  "DBI", "RPostgres", "tidyverse", "rstatix", "broom",
+  "corrplot", "getPass", "coin", "lmtest", "car", "sandwich"
+))
+```
 
-Open and execute `r/statistical_analysis.R` in RStudio from the project root.
+Open `banking-transaction-analytics.Rproj` in RStudio. Ensure that the working directory is the project root (`getwd()`), then run:
 
-### 8. Export data for Tableau
+```r
+source("r/statistical_analysis.R")
+```
 
-    python python/export_tableau.py
+Enter your PostgreSQL password when prompted. The script saves visualizations to `outputs/r_charts/` and reports to `outputs/r_reports/`.
 
-Open the Tableau workbook in the `tableau` directory to explore the interactive dashboard.
-If Tableau cannot locate the data source, reconnect the workbook to `tableau/tableau_transactions.csv`.
+### 9. Explore or refresh the Tableau dashboard
+
+Open [banking_transaction_analytics.twbx](tableau/banking_transaction_analytics.twbx) in Tableau. The packaged workbook contains the published data and does not require a live PostgreSQL connection for viewing.
+
+To regenerate the Tableau source CSV after running the analysis:
+
+```bash
+python python/export_tableau.py
+```
+
+The export is saved to `tableau/tableau_transactions.csv`. To use regenerated data in Tableau, reconnect or replace the workbook's data source with this CSV, refresh any extract and save a new packaged workbook. Exporting the CSV alone does not update the existing packaged workbook.
 
 ## Business Applications
 
@@ -358,7 +403,6 @@ These applications represent potential business use cases rather than recommenda
 - The dataset is entirely synthetic.
 - Observed relationships reflect the assumptions of the data generation process.
 - Transaction growth may reflect simulated account opening and customer activity patterns.
-- November 2026 represents an incomplete month.
 - Statistical outliers are not confirmed fraud cases.
 - Customer cash flow does not represent bank revenue or profitability.
 - The findings should not be generalized to real banking populations.

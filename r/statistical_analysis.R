@@ -7,6 +7,65 @@ library(corrplot)
 library(getPass)
 library(coin)
 
+# Locate the project root from the script location or working directory.
+find_project_root <- function() {
+  args <- commandArgs(trailingOnly = FALSE)
+  script_arg <- grep("^--file=", args, value = TRUE)
+  candidates <- character()
+
+  if (length(script_arg) > 0L) {
+    candidates <- c(candidates, dirname(sub("^--file=", "", script_arg[1])))
+  }
+
+  # Support Source in RStudio and source() from another working directory.
+  for (frame in rev(sys.frames())) {
+    if (is.character(frame$ofile) && length(frame$ofile) == 1L) {
+      candidates <- c(candidates, dirname(frame$ofile))
+    }
+  }
+
+  if (requireNamespace("rstudioapi", quietly = TRUE) &&
+      rstudioapi::isAvailable()) {
+    editor_path <- tryCatch(
+      rstudioapi::getSourceEditorContext()$path,
+      error = function(e) ""
+    )
+    if (nzchar(editor_path)) {
+      candidates <- c(candidates, dirname(editor_path))
+    }
+  }
+
+  candidates <- c(candidates, getwd())
+
+  for (candidate in candidates) {
+    current <- normalizePath(candidate, winslash = "/", mustWork = FALSE)
+    repeat {
+      if (file.exists(file.path(current, "database", "schema.sql")) &&
+          file.exists(file.path(current, "r", "statistical_analysis.R"))) {
+        return(current)
+      }
+      parent <- dirname(current)
+      if (identical(parent, current)) break
+      current <- parent
+    }
+  }
+
+  stop("Project root not found. Open the project in RStudio or run its R script.")
+}
+
+project_root <- find_project_root()
+
+# Read the shared database configuration (KEY=VALUE format).
+env_file <- file.path(project_root, ".env")
+if (file.exists(env_file)) {
+  readRenviron(env_file)
+}
+
+db_port <- suppressWarnings(as.integer(Sys.getenv("DB_PORT", "5432")))
+if (is.na(db_port) || db_port < 1L || db_port > 65535L) {
+  stop("DB_PORT must be an integer between 1 and 65535.")
+}
+
 # Load data from PostgreSQL
 load_data <- function() {
   
@@ -14,10 +73,10 @@ load_data <- function() {
   
   con <- dbConnect(
     RPostgres::Postgres(),
-    dbname = "banking_analytics",
-    host = "localhost",
-    port = 5432,
-    user = "postgres",
+    dbname = Sys.getenv("DB_NAME", "banking_analytics"),
+    host = Sys.getenv("DB_HOST", "localhost"),
+    port = db_port,
+    user = Sys.getenv("DB_USER", "postgres"),
     password = password
   )
   
@@ -41,8 +100,8 @@ cat("Columns:", ncol(df), "\n")
 head(df)
 
 # Output directories
-charts_dir <- "outputs/r_charts"
-reports_dir <- "outputs/r_reports"
+charts_dir <- file.path(project_root, "outputs", "r_charts")
+reports_dir <- file.path(project_root, "outputs", "r_reports")
 
 dir.create(charts_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(reports_dir, recursive = TRUE, showWarnings = FALSE)
