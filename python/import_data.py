@@ -1,14 +1,18 @@
+import os
+from dotenv import load_dotenv
 import psycopg
 from pathlib import Path
 from getpass import getpass
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+load_dotenv(BASE_DIR / ".env")
 
 DB_CONFIG = {
-    "host": "localhost",
-    "port": 5432,
-    "dbname": "banking_analytics",
-    "user": "postgres"
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", "5432")),
+    "dbname": os.getenv("DB_NAME", "banking_analytics"),
+    "user": os.getenv("DB_USER", "postgres")
 }
 
 TABLES = [

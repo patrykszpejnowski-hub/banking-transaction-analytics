@@ -1,3 +1,5 @@
+import os
+from dotenv import load_dotenv
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -7,6 +9,7 @@ from sqlalchemy import create_engine, URL
 from getpass import getpass
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 CHARTS_DIR = BASE_DIR / "outputs" / "charts"
 REPORTS_DIR = BASE_DIR / "outputs" / "reports"
 
@@ -25,11 +28,11 @@ def load_data():
 
     url = URL.create(
         drivername="postgresql+psycopg",
-        username="postgres",
+        username=os.getenv("DB_USER", "postgres"),
         password=password,
-        host="localhost",
-        port=5432,
-        database="banking_analytics"
+        host=os.getenv("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT", "5432")),
+        database=os.getenv("DB_NAME", "banking_analytics")
     )
 
     engine = create_engine(url)
