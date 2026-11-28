@@ -366,6 +366,7 @@ These applications represent potential business use cases rather than recommenda
 - Cohort analysis does not explicitly display months with zero customer activity.
 - Anomaly detection performance cannot be evaluated against labeled anomalies.
 - The regression model is explanatory rather than predictive.
+- Synthetic customer birth dates depend on the execution date of the data generator. The original CSV datasets are included in the repository to ensure reproducibility of the published analytical results.
 
 ## Skills Demonstrated
 
