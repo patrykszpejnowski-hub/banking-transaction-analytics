@@ -25,7 +25,7 @@ load_data <- function() {
   
   df <- dbGetQuery(
     con,
-    "SELECT * FROM transaction_details"
+    "SELECT * FROM transaction_details ORDER BY transaction_id"
   )
   
   return(df)
@@ -343,44 +343,36 @@ if (kruskal_result$p.value < alpha) {
 } else {
   cat("Decision: Fail to reject H0\n")
   
-  # Kruskal-Wallis effect size
-  
-  kruskal_effect <- customer_sample %>%
-    kruskal_effsize(amount ~ payment_method)
-  
-  cat("\n--- KRUSKAL-WALLIS EFFECT SIZE ---\n")
-  
-  print(kruskal_effect)
-  
-  # Transaction amounts by payment method
-  
-  p4 <- ggplot(
-    customer_sample,
-    aes(
-      x = payment_method,
-      y = amount,
-      fill = payment_method
-    )
-  ) +
-    geom_boxplot(alpha = 0.75) +
-    scale_y_log10() +
-    scale_fill_brewer(palette = "Set2") +
-    labs(
-      title = "Transaction Amounts by Payment Method",
-      subtitle = "Customer-level sample - logarithmic scale",
-      x = "Payment Method",
-      y = "Transaction Amount (PLN)"
-    ) +
-    theme(legend.position = "none")
-  
-  ggsave(
-    file.path(charts_dir, "04_payment_method_boxplot.png"),
-    plot = p4,
-    width = 10,
-    height = 6,
-    dpi = 300
-  )
 }
+
+# Transaction amounts by payment method
+
+p4 <- ggplot(
+  customer_sample,
+  aes(
+    x = payment_method,
+    y = amount,
+    fill = payment_method
+  )
+) +
+  geom_boxplot(alpha = 0.75) +
+  scale_y_log10() +
+  scale_fill_brewer(palette = "Set2") +
+  labs(
+    title = "Transaction Amounts by Payment Method",
+    subtitle = "One transaction per customer - logarithmic scale",
+    x = "Payment Method",
+    y = "Transaction Amount (PLN)"
+  ) +
+  theme(legend.position = "none")
+
+ggsave(
+  file.path(charts_dir, "04_payment_method_boxplot.png"),
+  plot = p4,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
 
 # Export Kruskal-Wallis results
 
@@ -597,7 +589,19 @@ regression_coefficients <- broom::tidy(
 ) %>%
   mutate(
     significant = p.value < alpha,
-    percentage_change = (exp(estimate) - 1) * 100
+    percentage_change = case_when(
+      term == "(Intercept)" ~ NA_real_,
+      term == "log_transaction_count" ~ (1.01^estimate - 1) * 100,
+      TRUE ~ (exp(estimate) - 1) * 100
+    ),
+    interpretation = case_when(
+      term == "(Intercept)" ~ "Baseline",
+      term == "log_transaction_count" ~ "Per 1% increase in transaction count",
+      term == "customer_age" ~ "Per additional year of age",
+      term == "customer_tenure" ~ "Per additional year of tenure",
+      term == "account_count" ~ "Per additional observed account",
+      TRUE ~ "Relative to reference category"
+    )
   )
 
 cat("\n--- REGRESSION COEFFICIENTS ---\n")
@@ -622,9 +626,37 @@ write_csv(
   file.path(reports_dir, "regression_model_metrics.csv")
 )
 
+# Heteroskedasticity-consistent standard errors
+
+robust_model <- lmtest::coeftest(
+  regression_model,
+  vcov. = sandwich::vcovHC(
+    regression_model,
+    type = "HC3"
+  )
+)
+
+cat("\n--- ROBUST REGRESSION COEFFICIENTS ---\n")
+
+print(robust_model)
+
+critical_value <- qt(1 - alpha / 2, df = df.residual(regression_model))
+
+robust_results <- broom::tidy(robust_model) %>%
+  mutate(
+    conf.low = estimate - critical_value * std.error,
+    conf.high = estimate + critical_value * std.error,
+    significant = p.value < alpha
+  )
+
+write_csv(
+  robust_results,
+  file.path(reports_dir, "regression_robust_coefficients.csv")
+)
+
 # Regression coefficient plot
 
-p6 <- regression_coefficients %>%
+p6 <- robust_results %>%
   filter(term != "(Intercept)") %>%
   ggplot(
     aes(
@@ -654,7 +686,7 @@ p6 <- regression_coefficients %>%
   ) +
   labs(
     title = "Multiple Linear Regression Coefficients",
-    subtitle = "Estimates with 95% confidence intervals",
+    subtitle = "Estimates with HC3 robust 95% confidence intervals",
     x = "Coefficient Estimate",
     y = "Predictor",
     color = "Significant"
@@ -790,30 +822,6 @@ ggsave(
   width = 12,
   height = 6,
   dpi = 300
-)
-
-# Heteroskedasticity-consistent standard errors
-
-robust_model <- lmtest::coeftest(
-  regression_model,
-  vcov. = sandwich::vcovHC(
-    regression_model,
-    type = "HC3"
-  )
-)
-
-cat("\n--- ROBUST REGRESSION COEFFICIENTS ---\n")
-
-print(robust_model)
-
-robust_results <- broom::tidy(robust_model) %>%
-  mutate(
-    significant = p.value < alpha
-  )
-
-write_csv(
-  robust_results,
-  file.path(reports_dir, "regression_robust_coefficients.csv")
 )
 
 # Export regression diagnostic results
