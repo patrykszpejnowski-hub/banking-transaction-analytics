@@ -1,0 +1,2 @@
+statistic,p.value,method,alternative,significant,sample_size
+118212.5,0.7416423794756155,Wilcoxon rank sum test with continuity correction,two.sided,FALSE,967

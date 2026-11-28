@@ -1,0 +1,2 @@
+statistic,p.value,parameter,method,cramers_v,sample_size,min_expected,significant
+113.93451373352484,2.320090811560813e-20,9,Pearson's Chi-squared test,0.19817724521681396,967,16.719751809720787,TRUE

@@ -1,0 +1,16 @@
+metric,value
+total_transactions,100000
+completed_transactions,97063
+failed_transactions,1955
+pending_transactions,982
+success_rate_pct,97.06
+total_transaction_amount,64712356.32
+average_transaction_amount,666.7
+median_transaction_amount,164.42
+total_incoming,39054736.6
+total_outgoing,25657619.72
+net_cash_flow,13397116.88
+observed_customers,967
+observed_accounts,1420
+most_popular_payment_method,Card
+highest_transaction_amount,100000.0

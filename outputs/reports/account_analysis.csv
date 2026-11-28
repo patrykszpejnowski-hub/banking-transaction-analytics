@@ -1,0 +1,4 @@
+account_type,total_transactions,observed_accounts,total_amount,avg_amount,transactions_per_account
+Business,4942,65,3288352.7,665.39,76.03
+Personal,69595,1009,46136524.82,662.93,68.97
+Savings,22526,346,15287478.8,678.66,65.1

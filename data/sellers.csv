@@ -1,0 +1,101 @@
+seller_id,name,merchant_category
+1,Biedronka,Groceries
+2,Lidl,Groceries
+3,Aldi,Groceries
+4,Dino,Groceries
+5,Kaufland,Groceries
+6,Carrefour,Groceries
+7,Auchan,Groceries
+8,Żabka,Groceries
+9,Netto,Groceries
+10,Stokrotka,Groceries
+11,McDonald's,Restaurants
+12,KFC,Restaurants
+13,Burger King,Restaurants
+14,Pizza Hut,Restaurants
+15,Subway,Restaurants
+16,North Fish,Restaurants
+17,Starbucks,Restaurants
+18,Costa Coffee,Restaurants
+19,Sphinx,Restaurants
+20,Domino's Pizza,Restaurants
+21,Orlen,Fuel
+22,BP,Fuel
+23,Shell,Fuel
+24,Circle K,Fuel
+25,Moya,Fuel
+26,Amic Energy,Fuel
+27,Avia,Fuel
+28,Media Expert,Electronics
+29,RTV Euro AGD,Electronics
+30,Media Markt,Electronics
+31,x-kom,Electronics
+32,Morele,Electronics
+33,Komputronik,Electronics
+34,iSpot,Electronics
+35,Zara,Fashion
+36,H&M,Fashion
+37,Reserved,Fashion
+38,Cropp,Fashion
+39,House,Fashion
+40,Sinsay,Fashion
+41,Mohito,Fashion
+42,CCC,Fashion
+43,HalfPrice,Fashion
+44,New Yorker,Fashion
+45,Allegro,Online Shopping
+46,Amazon,Online Shopping
+47,Temu,Online Shopping
+48,AliExpress,Online Shopping
+49,Zalando,Online Shopping
+50,Shein,Online Shopping
+51,eBay,Online Shopping
+52,Vinted,Online Shopping
+53,Netflix,Entertainment
+54,Spotify,Entertainment
+55,Disney+,Entertainment
+56,Max,Entertainment
+57,Cinema City,Entertainment
+58,Multikino,Entertainment
+59,Steam,Entertainment
+60,PlayStation Store,Entertainment
+61,Xbox Store,Entertainment
+62,YouTube Premium,Entertainment
+63,Rossmann,Health and Beauty
+64,Hebe,Health and Beauty
+65,Super-Pharm,Health and Beauty
+66,Douglas,Health and Beauty
+67,Sephora,Health and Beauty
+68,DOZ,Health and Beauty
+69,Dr.Max,Health and Beauty
+70,Ziko,Health and Beauty
+71,Uber,Transport
+72,Bolt,Transport
+73,Free Now,Transport
+74,PKP Intercity,Transport
+75,Polregio,Transport
+76,FlixBus,Transport
+77,Ryanair,Transport
+78,Wizz Air,Transport
+79,LOT,Transport
+80,Jakdojade,Transport
+81,IKEA,Home and Garden
+82,Castorama,Home and Garden
+83,Leroy Merlin,Home and Garden
+84,OBI,Home and Garden
+85,Jysk,Home and Garden
+86,Agata,Home and Garden
+87,Black Red White,Home and Garden
+88,Action,Home and Garden
+89,Pepco,Home and Garden
+90,Dealz,Home and Garden
+91,Decathlon,Sports
+92,Nike,Sports
+93,Adidas,Sports
+94,4F,Sports
+95,Martes Sport,Sports
+96,Intersport,Sports
+97,Orange,Telecommunications
+98,Play,Telecommunications
+99,Plus,Telecommunications
+100,T-Mobile,Telecommunications

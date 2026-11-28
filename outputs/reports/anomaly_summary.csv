@@ -1,0 +1,5 @@
+payment_method,total_transactions,anomaly_count,anomaly_rate
+Card,43370,4021,9.27
+BLIK,25199,2263,8.98
+Bank Transfer,20168,1457,7.22
+ATM,8326,403,4.84

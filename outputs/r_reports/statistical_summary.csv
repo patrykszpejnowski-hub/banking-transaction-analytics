@@ -1,0 +1,8 @@
+test,statistic,p_value,alpha,decision
+Shapiro-Wilk - Original amounts,0.3447271711451898,4.176729388537096e-86,0.05,Reject H0
+Shapiro-Wilk - Log amounts,0.9780716536953097,4.220577099445728e-27,0.05,Reject H0
+Chi-square,113.93451373352484,2.320090811560813e-20,0.05,Reject H0
+Kruskal-Wallis,391.54652443413687,1.5003383903656075e-84,0.05,Reject H0
+Mann-Whitney U,118212.5,0.7416423794756155,0.05,Fail to reject H0
+Shapiro-Wilk - Regression residuals,0.9774311373380012,4.2394073787804464e-11,0.05,Reject H0
+Breusch-Pagan,145.6804240669686,1.1084874815173024e-29,0.05,Reject H0

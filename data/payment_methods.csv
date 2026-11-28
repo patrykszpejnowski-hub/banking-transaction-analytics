@@ -1,0 +1,5 @@
+payment_method_id,method_name
+1,BLIK
+2,Card
+3,Bank Transfer
+4,ATM

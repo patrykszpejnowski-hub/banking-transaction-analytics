@@ -1,0 +1,51 @@
+city_id,voivodeship_id,city
+1,1,Wrocław
+2,1,Legnica
+3,1,Wałbrzych
+4,2,Bydgoszcz
+5,2,Toruń
+6,2,Włocławek
+7,3,Lublin
+8,3,Chełm
+9,3,Zamość
+10,4,Zielona Góra
+11,4,Gorzów Wielkopolski
+12,5,Łódź
+13,5,Piotrków Trybunalski
+14,5,Pabianice
+15,6,Kraków
+16,6,Tarnów
+17,6,Nowy Sącz
+18,7,Warszawa
+19,7,Radom
+20,7,Płock
+21,7,Gostynin
+22,8,Opole
+23,8,Nysa
+24,9,Rzeszów
+25,9,Przemyśl
+26,9,Krosno
+27,10,Białystok
+28,10,Suwałki
+29,10,Łomża
+30,11,Gdańsk
+31,11,Gdynia
+32,11,Sopot
+33,11,Słupsk
+34,12,Katowice
+35,12,Gliwice
+36,12,Częstochowa
+37,12,Sosnowiec
+38,12,Bielsko-Biała
+39,13,Kielce
+40,13,Ostrowiec Świętokrzyski
+41,14,Olsztyn
+42,14,Elbląg
+43,14,Ełk
+44,15,Poznań
+45,15,Kalisz
+46,15,Konin
+47,16,Szczecin
+48,16,Koszalin
+49,16,Kołobrzeg
+50,16,Świnoujście

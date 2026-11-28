@@ -1,0 +1,7 @@
+,customer_age,transaction_count,total_amount,avg_amount,total_outgoing,account_count
+customer_age,1.0,-0.0183,0.1148,0.3827,0.0304,-0.018
+transaction_count,-0.0183,1.0,0.9354,0.1266,0.9578,0.5785
+total_amount,0.1148,0.9354,1.0,0.4421,0.9323,0.5477
+avg_amount,0.3827,0.1266,0.4421,1.0,0.2102,0.0919
+total_outgoing,0.0304,0.9578,0.9323,0.2102,1.0,0.5513
+account_count,-0.018,0.5785,0.5477,0.0919,0.5513,1.0

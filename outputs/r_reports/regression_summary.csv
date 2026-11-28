@@ -1,0 +1,10 @@
+metric,value
+Observations,967
+Predictors,5
+R-squared,0.1578793233536419
+Adjusted R-squared,0.1534978422056381
+Residual standard error,0.35683805959096054
+Maximum VIF,1.4182662690845256
+Influential observations,49
+Influential observations (%),5.067218200620475
+Significant predictors (HC3),3

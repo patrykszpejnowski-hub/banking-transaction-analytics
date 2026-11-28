@@ -1,0 +1,2 @@
+statistic,p.value,parameter,method,significant,sample_size
+391.54652443413687,1.5003383903656075e-84,3,Kruskal-Wallis rank sum test,TRUE,967
