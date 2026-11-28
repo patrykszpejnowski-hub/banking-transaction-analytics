@@ -523,21 +523,29 @@ rfm_scores AS (
 SELECT
     *,
     r_score + f_score + m_score AS total_rfm_score,
+
     CASE
-        WHEN r_score >= 4 AND f_score >= 4
-            AND m_score >= 4 THEN 'Champions'
-        WHEN f_score >= 4 AND m_score >= 4
-            THEN 'High Value Customers'
-        WHEN r_score >= 4 AND f_score <= 2
-            THEN 'Potential Customers'
-        WHEN r_score <= 2 AND f_score >= 4
-            THEN 'At Risk'
-        WHEN r_score <= 2 AND f_score <= 2
-            THEN 'Inactive Customers'
-        ELSE 'Regular Customers'
-    END AS customer_segment
+    WHEN r_score >= 4 AND f_score >= 4
+        AND m_score >= 4 THEN 'Champions'
+
+    WHEN r_score <= 2 AND f_score >= 4
+        THEN 'At Risk'
+
+    WHEN f_score >= 4 AND m_score >= 4
+        THEN 'High Value Customers'
+
+    WHEN r_score >= 4 AND f_score <= 2
+        THEN 'Potential Customers'
+
+    WHEN r_score <= 2 AND f_score <= 2
+        THEN 'Inactive Customers'
+
+    ELSE 'Regular Customers'
+END AS customer_segment
+
 FROM rfm_scores
 ORDER BY total_rfm_score DESC, customer_id;
+
 
 
 -- 19. Cohort analysis and customer retention
@@ -568,37 +576,47 @@ cohort_sizes AS (
 cohort_activity AS (
     SELECT
         cc.cohort_month,
-        ca.customer_id,
-        (
-            EXTRACT(YEAR FROM AGE(
-                ca.activity_month, cc.cohort_month
-            )) * 12
-            + EXTRACT(MONTH FROM AGE(
-                ca.activity_month, cc.cohort_month
-            ))
-        )::INTEGER AS month_number
+        ca.activity_month,
+        COUNT(DISTINCT ca.customer_id) AS active_customers
     FROM customer_activity ca
     JOIN customer_cohorts cc
         ON ca.customer_id = cc.customer_id
+    GROUP BY cc.cohort_month, ca.activity_month
+),
+cohort_calendar AS (
+    SELECT
+        cs.cohort_month,
+        cs.cohort_size,
+        gs.activity_month::DATE AS activity_month
+    FROM cohort_sizes cs
+    CROSS JOIN LATERAL GENERATE_SERIES(
+        cs.cohort_month::TIMESTAMP,
+        TIMESTAMP '2026-11-01',
+        INTERVAL '1 month'
+    ) AS gs(activity_month)
 )
 
 SELECT
-    ca.cohort_month,
-    ca.month_number,
-    cs.cohort_size,
-    COUNT(DISTINCT ca.customer_id) AS active_customers,
+    cc.cohort_month,
+    (
+        EXTRACT(YEAR FROM AGE(
+            cc.activity_month, cc.cohort_month
+        )) * 12
+        + EXTRACT(MONTH FROM AGE(
+            cc.activity_month, cc.cohort_month
+        ))
+    )::INTEGER AS month_number,
+    cc.cohort_size,
+    COALESCE(ca.active_customers, 0) AS active_customers,
     ROUND(
-        100.0 * COUNT(DISTINCT ca.customer_id)
-        / cs.cohort_size, 2
+        100.0 * COALESCE(ca.active_customers, 0)
+        / cc.cohort_size, 2
     ) AS retention_rate
-FROM cohort_activity ca
-JOIN cohort_sizes cs
-    ON ca.cohort_month = cs.cohort_month
-GROUP BY
-    ca.cohort_month,
-    ca.month_number,
-    cs.cohort_size
-ORDER BY ca.cohort_month, ca.month_number;
+FROM cohort_calendar cc
+LEFT JOIN cohort_activity ca
+    ON cc.cohort_month = ca.cohort_month
+    AND cc.activity_month = ca.activity_month
+ORDER BY cc.cohort_month, month_number;
 
 
 -- 20. Create analytical view

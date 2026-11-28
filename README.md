@@ -363,7 +363,7 @@ These applications represent potential business use cases rather than recommenda
 - Customer cash flow does not represent bank revenue or profitability.
 - The findings should not be generalized to real banking populations.
 - Cohorts are defined by the first observed completed transaction rather than the actual customer acquisition date.
-- Cohort analysis does not explicitly display months with zero customer activity.
+- November 2026 is a partial observation month, which may affect monthly growth and cohort retention metrics.
 - Anomaly detection performance cannot be evaluated against labeled anomalies.
 - The regression model is explanatory rather than predictive.
 - Synthetic customer birth dates depend on the execution date of the data generator. The original CSV datasets are included in the repository to ensure reproducibility of the published analytical results.
