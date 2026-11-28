@@ -214,6 +214,7 @@ The chi-square test identified a statistically significant association between c
 - Cramer's V: 0.198
 
 Younger customers demonstrated a higher preference for BLIK within the simulated dataset.
+This association was intentionally introduced during synthetic data generation. The statistical test demonstrates the ability to recover predefined relationships within simulated data rather than discover new real-world patterns.
 
 ### Transaction Amounts
 
@@ -317,13 +318,17 @@ Run `database/analysis.sql` in PostgreSQL, including the analytical view definit
 Install the required R packages:
 
     install.packages(c(
-      "DBI",
-      "RPostgres",
-      "tidyverse",
-      "rstatix",
-      "broom",
-      "corrplot",
-      "getPass"
+    "DBI",
+    "RPostgres",
+    "tidyverse",
+    "rstatix",
+    "broom",
+    "corrplot",
+    "getPass",
+    "coin",
+    "lmtest",
+    "car",
+    "sandwich"
     ))
 
 Open and execute `r/statistical_analysis.R` in RStudio from the project root.
@@ -335,6 +340,19 @@ Open and execute `r/statistical_analysis.R` in RStudio from the project root.
 Open the Tableau workbook in the `tableau` directory to explore the interactive dashboard.
 If Tableau cannot locate the data source, reconnect the workbook to `tableau/tableau_transactions.csv`.
 
+## Business Applications
+
+The analytical framework demonstrates how banking transaction data could support business decisions:
+
+- **Customer segmentation:** Targeted marketing and retention strategies.
+- **Payment channel optimization:** Understanding demographic payment preferences.
+- **Risk monitoring:** Identifying unusual transactions for further investigation.
+- **Customer retention:** Monitoring customer activity through cohort analysis.
+- **Operational reporting:** Tracking transaction performance and cash flow.
+- **Merchant analytics:** Identifying spending patterns across merchant categories.
+
+These applications represent potential business use cases rather than recommendations derived from real banking data.
+
 ## Project Limitations
 
 - The dataset is entirely synthetic.
@@ -344,6 +362,10 @@ If Tableau cannot locate the data source, reconnect the workbook to `tableau/tab
 - Statistical outliers are not confirmed fraud cases.
 - Customer cash flow does not represent bank revenue or profitability.
 - The findings should not be generalized to real banking populations.
+- Cohorts are defined by the first observed completed transaction rather than the actual customer acquisition date.
+- Cohort analysis does not explicitly display months with zero customer activity.
+- Anomaly detection performance cannot be evaluated against labeled anomalies.
+- The regression model is explanatory rather than predictive.
 
 ## Skills Demonstrated
 
